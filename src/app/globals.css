@@ -1,0 +1,428 @@
+@import "tailwindcss";
+/* Animations d'entrée/sortie utilisées par les composants shadcn/ui (Sheet…). */
+@import "tw-animate-css";
+/* Variantes utilitaires de shadcn/ui (data-open, data-closed…). */
+@import "shadcn/tailwind.css";
+
+/*
+ * Pas de mode sombre en V1. Les composants shadcn contiennent des classes `dark:` ;
+ * cette ligne les rattache à une classe `.dark` que nous n'utilisons jamais.
+ * Sans elle, Tailwind les activerait selon le thème du système d'exploitation.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/* ==========================================================================
+   Design tokens — Vrai ou Faux ?
+   Référence : docs/homepage-design.md §5 (tokens) et §6 (typographie).
+
+   Organisation en 3 niveaux :
+   1. Palette de base (@theme)      → classes bg-forest-800, text-gold-500…
+   2. Couleurs sémantiques (:root)  → classes bg-background, text-primary…
+      (noms attendus par shadcn/ui : ses composants héritent donc de l'identité)
+   3. Typographie, espacements, formes, ombres, mouvement.
+
+   Pas de mode sombre en V1 (décision validée).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Palette de base
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Vert forêt — couleur primaire */
+  --color-forest-900: #14291d;
+  --color-forest-800: #1f3d2b;
+  --color-forest-600: #3a5a45;
+
+  /* Sauge — couleur secondaire */
+  --color-sage-400: #a9bfa6;
+  --color-sage-200: #d9e3d3;
+  --color-sage-100: #ebf0e6;
+
+  /* Ivoire — fonds */
+  --color-ivory-50: #faf6ee;
+  --color-ivory-0: #fffdf8;
+
+  /* Or — accent. gold-500 est DÉCORATIF UNIQUEMENT (contraste 2,67:1 sur ivoire). */
+  --color-gold-500: #b8925a;
+  --color-gold-700: #8a6a35; /* 4,65:1 sur ivoire : petit texte doré possible */
+
+  /* Encre — textes */
+  --color-ink-900: #1c2420; /* 14,73:1 sur ivoire */
+  --color-ink-600: #5b6660; /* 5,54:1 sur ivoire */
+
+  /* Filets et bordures */
+  --color-line: #e4ddcf;
+
+  /* Verdicts du quiz */
+  --color-verdict-true: #2f6b47; /* 5,88:1 sur ivoire */
+  --color-verdict-false: #a2493a; /* 5,49:1 sur ivoire */
+}
+
+/* --------------------------------------------------------------------------
+   2. Couleurs sémantiques
+   Les composants utilisent CES noms (bg-primary, text-muted-foreground…),
+   jamais directement la palette : changer l'identité = changer ce bloc.
+   -------------------------------------------------------------------------- */
+:root {
+  --background: var(--color-ivory-50);
+  --foreground: var(--color-ink-900);
+
+  --card: var(--color-ivory-0);
+  --card-foreground: var(--color-ink-900);
+
+  /* Fonds flottants (panneau Sheet, menus) */
+  --popover: var(--color-ivory-50);
+  --popover-foreground: var(--color-ink-900);
+
+  --primary: var(--color-forest-800);
+  --primary-hover: var(--color-forest-900);
+  --primary-foreground: var(--color-ivory-50);
+
+  --secondary: var(--color-sage-200);
+  --secondary-foreground: var(--color-forest-900);
+
+  --muted: var(--color-sage-100);
+  --muted-foreground: var(--color-ink-600);
+
+  --accent: var(--color-sage-100);
+  --accent-foreground: var(--color-forest-900);
+
+  --highlight: var(--color-gold-500);
+
+  /* Erreurs et actions destructrices : même terre cuite que le verdict « Faux » */
+  --destructive: var(--color-verdict-false);
+
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-forest-800);
+
+  /* Rayon de référence de shadcn/ui (= rounded-lg, celui des boutons) */
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+}
+
+/* --------------------------------------------------------------------------
+   3a. Polices — bascule automatique selon la langue
+   Les variables --font-fraunces, --font-inter… sont créées par next/font
+   (voir src/lib/fonts.ts). Le sélecteur [lang] permet aussi à un élément
+   isolé (ex. le bouton « FR » dans une page arabe) de garder sa propre police.
+   -------------------------------------------------------------------------- */
+[lang="fr"] {
+  --font-heading-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-body-family: var(--font-inter), system-ui, sans-serif;
+}
+
+[lang="ar"] {
+  /* Inter en secours : affiche les chiffres et mots latins dans le texte arabe. */
+  --font-heading-family: var(--font-noto-naskh-arabic), var(--font-inter), serif;
+  --font-body-family: var(--font-ibm-plex-sans-arabic), var(--font-inter), system-ui,
+    sans-serif;
+}
+
+@theme inline {
+  --font-heading: var(--font-heading-family);
+  --font-sans: var(--font-body-family);
+}
+
+/* --------------------------------------------------------------------------
+   3b. Échelle typographique (tailles fluides mobile → bureau)
+   -------------------------------------------------------------------------- */
+@theme {
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem); /* 40 → 72 px */
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-h2: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem); /* 30 → 44 px */
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-h3: clamp(1.25rem, 1.15rem + 0.3vw, 1.375rem); /* 20 → 22 px */
+  --text-h3--line-height: 1.3;
+
+  --text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); /* 18 → 20 px */
+  --text-lead--line-height: 1.6;
+
+  --text-body: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem); /* 16 → 17 px */
+  --text-body--line-height: 1.65;
+
+  --text-small: 0.875rem; /* 14 px */
+  --text-small--line-height: 1.5;
+
+  --text-eyebrow: 0.8125rem; /* 13 px */
+  --text-eyebrow--line-height: 1.4;
+}
+
+/*
+ * Ajustements pour l'arabe (§6.3) :
+ * - texte courant ~6 % plus grand (à taille égale, l'arabe paraît plus petit) ;
+ * - interlignes plus généreux (hampes et points plus hauts et plus bas) ;
+ * - aucun interlettrage (l'écriture arabe est liée).
+ */
+[lang="ar"] {
+  --text-lead: clamp(1.1875rem, 1.11rem + 0.32vw, 1.3125rem);
+  --text-body: clamp(1.0625rem, 1.02rem + 0.16vw, 1.125rem);
+  --text-small: 0.9375rem;
+  --text-eyebrow: 0.875rem;
+
+  --text-display--line-height: 1.3;
+  --text-display--letter-spacing: 0;
+  --text-h2--line-height: 1.35;
+  --text-h2--letter-spacing: 0;
+  --text-h3--line-height: 1.5;
+  --text-lead--line-height: 1.8;
+  --text-body--line-height: 1.85;
+  --text-small--line-height: 1.7;
+  --text-eyebrow--line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   3c. Espacements, conteneur, formes, ombres, mouvement
+   -------------------------------------------------------------------------- */
+@theme {
+  /* Espacements nommés → classes py-section, px-gutter, gap-stack-lg… */
+  --spacing-section: clamp(4rem, 2.5rem + 6vw, 7rem); /* 64 → 112 px */
+  --spacing-gutter: clamp(1.25rem, 0.8rem + 1.9vw, 2rem); /* 20 → 32 px */
+  --spacing-stack-lg: 3rem; /* 48 px */
+  --spacing-stack-md: 1.5rem; /* 24 px */
+  --spacing-stack-sm: 0.75rem; /* 12 px */
+
+  /* Largeur maximale du contenu → classe max-w-content */
+  --container-content: 75rem; /* 1200 px */
+
+  /*
+   * Rayons — échelle explicite, alignée sur les classes des composants shadcn :
+   * Button utilise rounded-lg, Card rounded-xl, Badge rounded-4xl (pilule).
+   */
+  --radius-sm: 0.5rem; /* 8 px  — champs, petits éléments */
+  --radius-md: 0.625rem; /* 10 px */
+  --radius-lg: 0.75rem; /* 12 px — boutons */
+  --radius-xl: 1.25rem; /* 20 px — cartes, visuel du hero */
+  --radius-2xl: 1.5rem; /* 24 px */
+  --radius-3xl: 2rem; /* 32 px */
+  --radius-4xl: 2.5rem; /* 40 px — pilules (badges) */
+
+  /* Ombres teintées de vert (plus naturelles que le gris sur fond ivoire) */
+  --shadow-soft: 0 1px 2px rgb(31 61 43 / 0.04), 0 8px 24px rgb(31 61 43 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(31 61 43 / 0.05), 0 16px 40px rgb(31 61 43 / 0.1);
+
+  /* Courbe d'animation par défaut : décélération douce → classe ease-out-soft */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Durées → classes duration-(--duration-fast), etc. */
+:root {
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 600ms;
+}
+
+/* --------------------------------------------------------------------------
+   4. Styles de base
+   -------------------------------------------------------------------------- */
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body-family);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Un élément avec son propre attribut lang récupère la police de sa langue. */
+  [lang] {
+    font-family: var(--font-body-family);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading-family);
+    font-weight: 500;
+    color: var(--primary);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-200);
+    color: var(--color-forest-900);
+  }
+
+  /* L'arabe n'a pas d'italique : on garde un style droit (§6.3). */
+  [lang="ar"] :is(em, i, cite) {
+    font-style: normal;
+  }
+
+  /* Ajouté par shadcn/ui : bordures et contours par défaut aux couleurs du thème. */
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /*
+   * Focus clavier (étape 8) : contour vert forêt de 2 px, décalé de 2 px, sur
+   * tous les éléments interactifs. `:where()` garde une spécificité nulle : un
+   * composant peut proposer son propre style de focus (ex. l'anneau des boutons).
+   */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Sur le fond vert du pied de page, le contour devient ivoire pour rester visible. */
+  footer :focus-visible {
+    outline-color: var(--primary-foreground);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Utilitaires du projet
+   -------------------------------------------------------------------------- */
+
+/* Sur-titre de section. En arabe : ni majuscules ni interlettrage. */
+@utility eyebrow {
+  font-family: var(--font-body-family);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+
+  &:lang(ar) {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+/* Soulignement qui se dessine depuis le DÉBUT de la ligne (gauche en français,
+   droite en arabe) au survol et au focus clavier. */
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  padding-bottom: 2px;
+  transition: background-size var(--duration-base) var(--ease-out-soft);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  [dir="rtl"] & {
+    background-position: 100% 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Animations (étape 8)
+   Principe : courtes, discrètes, une seule fois. Elles n'existent QUE si
+   l'utilisateur n'a pas demandé à réduire les animations.
+   -------------------------------------------------------------------------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Défilement fluide vers les ancres (#categories…). */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /*
+   * Hero : apparition en cascade au chargement, en CSS pur (aucun JavaScript).
+   * Chaque élément fixe son rang avec --rise-index (0, 1, 2…) : 80 ms d'écart.
+   */
+  .hero-rise {
+    /* `backwards` : état initial appliqué pendant le délai ; à la fin, l'élément
+       revient à son rendu normal (pas de couche de composition conservée). */
+    animation: rise var(--duration-slow) var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--rise-index, 0) * 80ms);
+  }
+
+  /* Le verdict « FAUX » de la carte du hero apparaît en dernier. */
+  .hero-rise [data-slot="badge"] {
+    animation: verdict-in 400ms var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--rise-index, 0) * 80ms + 450ms);
+  }
+
+  /*
+   * Apparition au défilement (composant Reveal). Le contenu est visible par
+   * défaut ; seul un bloc encore sous l'écran au chargement reçoit
+   * data-reveal="hidden", puis "shown" quand il entre dans l'écran.
+   */
+  .reveal {
+    transition:
+      opacity var(--duration-slow) var(--ease-out-soft),
+      translate var(--duration-slow) var(--ease-out-soft);
+  }
+
+  .reveal[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/*
+ * Filet de sécurité : si le système demande moins d'animations, toutes les
+ * animations et transitions restantes (y compris celles des composants
+ * shadcn, comme le panneau mobile) deviennent quasi instantanées.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* À l'impression, tout le contenu est affiché, sans état d'animation. */
+@media print {
+  .reveal[data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
+}
